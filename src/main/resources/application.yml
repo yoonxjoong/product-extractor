@@ -23,7 +23,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,circuitbreakers,circuitbreakerevents
+        include: health,circuitbreakers,circuitbreakerevents,bulkheads,bulkheadevents
   endpoint:
     health:
       show-details: always
@@ -47,3 +47,8 @@ resilience4j:
     instances:
       gemini:
         timeout-duration: 20s
+  bulkhead:
+    instances:
+      gemini:
+        max-concurrent-calls: 10   # Gemini 호출은 동시에 10건까지만 - 나머지는 즉시 거부
+        max-wait-duration: 0       # 슬롯이 찰 때까지 대기하지 않고 바로 BulkheadFullException

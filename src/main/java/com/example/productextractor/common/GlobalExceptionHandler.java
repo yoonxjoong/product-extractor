@@ -1,6 +1,7 @@
 package com.example.productextractor.common;
 
 import com.example.productextractor.gemini.GeminiApiException;
+import io.github.resilience4j.bulkhead.BulkheadFullException;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleCircuitOpen(CallNotPermittedException e) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(Map.of("error", "gemini_circuit_open", "message", "Gemini 호출이 일시적으로 차단됨. 잠시 후 재시도해줘."));
+    }
+
+    @ExceptionHandler(BulkheadFullException.class)
+    public ResponseEntity<Map<String, String>> handleBulkheadFull(BulkheadFullException e) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(Map.of("error", "gemini_bulkhead_full", "message", "Gemini 동시 호출 한도를 초과함. 잠시 후 재시도해줘."));
     }
 
     @ExceptionHandler(TimeoutException.class)

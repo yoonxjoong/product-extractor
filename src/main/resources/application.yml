@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: product-extractor
+  datasource:
+    url: jdbc:postgresql://localhost:5434/product_extractor
+    username: postgres
+    password: postgres
+    hikari:
+      # JDBC 호출은 boundedElastic 스레드에서만 일어나므로 이벤트루프와 별개로 운영됨.
+      # boundedElastic 기본 스레드 수(코어수*10)보다 낮게 잡아 DB 커넥션 고갈을 막음.
+      maximum-pool-size: 20
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  codec:
+    max-in-memory-size: 10MB
+
+server:
+  port: 8080
+
+gemini:
+  api-key: ${GEMINI_API_KEY}
+  base-url: https://generativelanguage.googleapis.com
+  model: gemini-2.0-flash
+  timeout-seconds: 20
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      gemini:
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 15s
+        permitted-number-of-calls-in-half-open-state: 5
+  timelimiter:
+    instances:
+      gemini:
+        timeout-duration: 20s
